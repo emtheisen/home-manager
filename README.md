@@ -58,10 +58,10 @@ hm-switch
 *   **Diff Paging Engine**: Integrates Dandavison's `delta` engine as your primary `git` interactive pager view. Configured with native syntax parsing flags, code line numbers, and dark-viewport balance optimization variables (`dark = true`).
 
 ### 2. Git Engine & Credential Configuration
-Your system leverages the GitHub CLI (`gh`) utility tool to act as a secure credential resolution helper natively. String-escaping array logic safely parses the target routing boundaries inside your global config state layout file:
+The system leverages the GitHub CLI (`gh`) utility tool to act as a secure credential resolution helper natively. String-escaping array logic safely parses the target routing boundaries inside your global config state layout file:
 ```nix
 "credential \"https://github.com\"".helper = "!\${pkgs.gh}/bin/gh auth git-credential";
-"credential \"https://github.com\"".helper = "!\${pkgs.gh}/bin/gh auth git-credential";
+"credential \"https://gist.github.com\"".helper = "!\${pkgs.gh}/bin/gh auth git-credential";
 ```
 
 ---
