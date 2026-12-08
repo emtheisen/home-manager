@@ -21,6 +21,12 @@
     BAT_THEME = "tokyonight_night";
   };
 
+  # Managed SSH Authorized Keys
+  home.file.".ssh/authorized_keys".text = ''
+    
+    
+  '';
+
   nixpkgs.config = {
     allowUnfree = true;
   };
