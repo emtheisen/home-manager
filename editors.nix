@@ -13,11 +13,7 @@
     userSettings = {
       line_ending = "enforce_lf";
       format_on_save = "on";
-      autosave = {
-        after_delay = {
-          milliseconds = 2000;
-        };
-      };
+      autosave = "off";
       agent_servers = {
         github-copilot-cli = {
           default_config_options = {
