@@ -2,30 +2,7 @@
 
 {
   home.packages = with pkgs; [
-    # Core CLI Tools
-    htop
-    hyfetch
-    ripgrep
     tmux
-    unzip
-    bat
-
-    # Language Infrastructure Support
-    nil
-
-    # Build Frameworks
-    gnumake
-    meson
-    ninja
-
-    # Lexers / Parsers
-    flex
-    bison
-
-    # GNU Automation Tools
-    autoconf
-    automake
-    m4
   ];
 
   programs.bash = {
