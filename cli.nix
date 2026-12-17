@@ -1,4 +1,4 @@
-{ config, pkgs, ... }:
+{ pkgs, ... }:
 
 {
   home.packages = with pkgs; [
@@ -31,9 +31,9 @@
   programs.bash = {
     enable = true;
     shellAliases = {
+      vi = "nvim";
       more = "less";
-      # Flake-based updates use the directory target now instead of basic switch
-      hm-switch = "home-manager switch --flake ~/.config/home-manager/#etheisen";
+      hm-switch = ''nh home switch -- --override-input nixpkgs "$(nix eval --raw ~/nixos-config#nixosConfigurations.capybara._module.specialArgs.nixpkgs.outPath)"'';
       hm-edit = "${pkgs.zed-editor}/bin/zeditor ~/.config/home-manager/home.nix";
       zed = "${pkgs.zed-editor}/bin/zeditor";
     };
@@ -42,13 +42,6 @@
   programs.fzf = {
     enable = true;
     enableBashIntegration = true;
-  };
-
-  programs.zed-editor = {
-    enable = true;
-    package = pkgs.zed-editor;
-    extensions = [ "nix" "toml" ];
-    extraPackages = with pkgs; [ nixd ];
   };
 
   programs.bat = {

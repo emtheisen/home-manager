@@ -1,9 +1,10 @@
-{ config, pkgs, ... }:
+{ pkgs, ... }:
 
 {
   imports = [
     ./cli.nix
     ./git.nix
+    ./editors.nix
   ];
 
   home.username = "etheisen";
@@ -11,13 +12,11 @@
   home.stateVersion = "26.05";
 
   home.sessionVariables = {
-    DBUS_SESSION_BUS_ADDRESS = "unix:path=$XDG_RUNTIME_DIR/bus";
+    NH_HOME_FLAKE = "/home/etheisen/.config/home-manager";
     EDITOR = "${pkgs.zed-editor}/bin/zeditor";
     VISUAL = "${pkgs.zed-editor}/bin/zeditor";
     PAGER = "less";
     GOPATH = "$HOME/go";
-    MY_CUSTOM_ENV = "production";
-
     BAT_THEME = "tokyonight_night";
   };
 
