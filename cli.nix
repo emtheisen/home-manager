@@ -23,6 +23,7 @@
     '';
 
     shellAliases = {
+      vi = "nvim";
       more = "less";
       hm-switch = ''nh home switch -- --no-write-lock-file --override-input nixpkgs "$(nix eval --raw ~/nixos-config#nixosConfigurations.capybara._module.specialArgs.nixpkgs.outPath)"'';
       hm-edit = "${pkgs.zed-editor}/bin/zeditor ~/.config/home-manager/home.nix";
@@ -48,6 +49,7 @@
     ];
 
     shellAliases = {
+      vi = "nvim";
       more = "less";
       hm-edit = "${pkgs.zed-editor}/bin/zeditor ~/.config/home-manager/home.nix";
       zed = "${pkgs.zed-editor}/bin/zeditor";
