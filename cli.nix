@@ -138,6 +138,35 @@
     };
   };
 
+  xdg.configFile."kitty/diff.conf".text = ''
+    # Tokyo Night theme for `kitten diff` (kdiff)
+    pygments_style monokai
+    dark_pygments_style monokai
+
+    background #1a1b26
+    foreground #c0caf5
+    title_fg #7aa2f7
+    title_bg #16161e
+    margin_bg #16161e
+    margin_fg #565f89
+
+    removed_bg #361c28
+    highlight_removed_bg #522436
+    removed_margin_bg #2d1621
+
+    added_bg #1d322a
+    highlight_added_bg #284b3d
+    added_margin_bg #172922
+
+    filler_bg #16161e
+    hunk_margin_bg #1f2335
+    hunk_bg #1f2335
+    search_bg #3d59a1
+    search_fg #c0caf5
+    select_bg #283457
+    select_fg #c0caf5
+  '';
+
   programs.bat = {
     enable = true;
     config = {
