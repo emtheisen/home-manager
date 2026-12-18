@@ -27,6 +27,9 @@
       hm-switch = ''nh home switch -- --no-write-lock-file --override-input nixpkgs "$(nix eval --raw ~/nixos-config#nixosConfigurations.capybara._module.specialArgs.nixpkgs.outPath)"'';
       hm-edit = "${pkgs.zed-editor}/bin/zeditor ~/.config/home-manager/home.nix";
       zed = "${pkgs.zed-editor}/bin/zeditor";
+      icat = "kitten icat";
+      kdiff = "kitten diff";
+      kssh = "kitten ssh";
     };
   };
 
@@ -37,10 +40,20 @@
       set -g fish_greeting ""
     '';
 
+    plugins = [
+      {
+        name = "done";
+        src = pkgs.fishPlugins.done.src;
+      }
+    ];
+
     shellAliases = {
       more = "less";
       hm-edit = "${pkgs.zed-editor}/bin/zeditor ~/.config/home-manager/home.nix";
       zed = "${pkgs.zed-editor}/bin/zeditor";
+      icat = "kitten icat";
+      kdiff = "kitten diff";
+      kssh = "kitten ssh";
     };
 
     functions = {
@@ -50,6 +63,24 @@
           set -l nixpkgs_path (nix eval --raw ~/nixos-config#nixosConfigurations.capybara._module.specialArgs.nixpkgs.outPath)
           nh home switch -- --no-write-lock-file --override-input nixpkgs $nixpkgs_path $argv
         '';
+      };
+    };
+  };
+
+  programs.starship = {
+    enable = true;
+    enableBashIntegration = true;
+    enableFishIntegration = true;
+    settings = {
+      add_newline = false;
+      command_timeout = 1000;
+      character = {
+        success_symbol = "[❯](bold green)";
+        error_symbol = "[❯](bold red)";
+      };
+      nix_shell = {
+        symbol = " ";
+        format = "via [$symbol$state( \\($name\\))]($style) ";
       };
     };
   };
