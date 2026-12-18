@@ -2,13 +2,22 @@
 
 {
   home.packages = with pkgs; [
+    htop
+    hyfetch
     tmux
   ];
 
   programs.bash = {
     enable = true;
+    enableCompletion = true;
+
+    initExtra = ''
+      # Interactive line editor with completion menus, autosuggestions & syntax highlighting
+      source ${pkgs.blesh}/share/blesh/ble.sh --noattach
+      [[ ''${BLE_VERSION-} ]] && ble-attach
+    '';
+
     shellAliases = {
-      vi = "nvim";
       more = "less";
       hm-switch = ''nh home switch -- --override-input nixpkgs "$(nix eval --raw ~/nixos-config#nixosConfigurations.capybara._module.specialArgs.nixpkgs.outPath)"'';
       hm-edit = "${pkgs.zed-editor}/bin/zeditor ~/.config/home-manager/home.nix";
@@ -19,6 +28,14 @@
   programs.fzf = {
     enable = true;
     enableBashIntegration = true;
+    defaultCommand = "fd --type f --hidden --follow --exclude .git";
+    fileWidgetCommand = "fd --type f --hidden --follow --exclude .git";
+    changeDirWidgetCommand = "fd --type d --hidden --follow --exclude .git";
+    defaultOptions = [
+      "--height=40%"
+      "--layout=reverse"
+      "--border"
+    ];
   };
 
   programs.bat = {
