@@ -14,7 +14,10 @@
       # Interactive line editor with completion menus, autosuggestions & syntax highlighting
       source ${pkgs.blesh}/share/blesh/ble.sh --noattach
       if [[ ''${BLE_VERSION-} ]]; then
-        ble-bind -f 'RET' 'accept-line'
+        ble-bind -m emacs -f 'RET' 'accept-line syntax'
+        ble-bind -m emacs -f 'C-m' 'accept-line syntax'
+        ble-bind -m vi_imap -f 'RET' 'accept-line syntax'
+        ble-bind -m vi_imap -f 'C-m' 'accept-line syntax'
         ble-attach
       fi
     '';
