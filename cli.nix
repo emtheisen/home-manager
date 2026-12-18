@@ -144,27 +144,49 @@
     dark_pygments_style monokai
 
     background #1a1b26
+    dark_background #1a1b26
     foreground #c0caf5
+    dark_foreground #c0caf5
+
     title_fg #7aa2f7
+    dark_title_fg #7aa2f7
     title_bg #16161e
+    dark_title_bg #16161e
+
     margin_bg #16161e
+    dark_margin_bg #16161e
     margin_fg #565f89
+    dark_margin_fg #565f89
 
-    removed_bg #361c28
-    highlight_removed_bg #522436
-    removed_margin_bg #2d1621
+    removed_bg #3f2d3d
+    dark_removed_bg #3f2d3d
+    highlight_removed_bg #5c3a58
+    dark_highlight_removed_bg #5c3a58
+    removed_margin_bg #322230
+    dark_removed_margin_bg #322230
 
-    added_bg #1d322a
-    highlight_added_bg #284b3d
-    added_margin_bg #172922
+    added_bg #20303b
+    dark_added_bg #20303b
+    highlight_added_bg #2c4657
+    dark_highlight_added_bg #2c4657
+    added_margin_bg #1a2730
+    dark_added_margin_bg #1a2730
 
     filler_bg #16161e
+    dark_filler_bg #16161e
     hunk_margin_bg #1f2335
+    dark_hunk_margin_bg #1f2335
     hunk_bg #1f2335
+    dark_hunk_bg #1f2335
+
     search_bg #3d59a1
+    dark_search_bg #3d59a1
     search_fg #c0caf5
+    dark_search_fg #c0caf5
     select_bg #283457
+    dark_select_bg #283457
     select_fg #c0caf5
+    dark_select_fg #c0caf5
   '';
 
   programs.bat = {
