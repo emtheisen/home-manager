@@ -106,7 +106,7 @@
 
     font = {
       name = "JetBrainsMono Nerd Font";
-      size = 11.5;
+      size = 10;
     };
 
     settings = {
