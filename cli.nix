@@ -99,6 +99,44 @@
     ];
   };
 
+  programs.kitty = {
+    enable = true;
+    themeFile = "tokyo_night_night";
+
+    font = {
+      name = "JetBrainsMono Nerd Font";
+      size = 11.5;
+    };
+
+    settings = {
+      # Launch Fish directly & silence bell
+      shell = "fish";
+      enable_audio_bell = false;
+
+      # KDE Plasma 6 Wayland window integration
+      linux_display_server = "wayland";
+      wayland_titlebar_color = "background";
+      window_padding_width = 6;
+      confirm_os_window_close = 0;
+
+      # Cursor & scrollback
+      cursor_shape = "block";
+      cursor_blink_interval = 0;
+      scrollback_lines = 10000;
+      copy_on_select = "clipboard";
+
+      # Clean powerline tab bar
+      tab_bar_edge = "top";
+      tab_bar_style = "powerline";
+      tab_powerline_style = "slanted";
+    };
+
+    keybindings = {
+      "ctrl+shift+t" = "new_tab_with_cwd";
+      "ctrl+shift+enter" = "new_window_with_cwd";
+    };
+  };
+
   programs.bat = {
     enable = true;
     config = {
