@@ -101,6 +101,7 @@
 
   programs.kitty = {
     enable = true;
+    package = pkgs.kitty;
     themeFile = "tokyo_night_night";
 
     font = {
