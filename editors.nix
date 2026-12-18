@@ -8,12 +8,17 @@
       "nix"
       "toml"
       "catppuccin-icons"
+      "basher"
     ];
     extraPackages = with pkgs; [ nixd ];
     userSettings = {
       line_ending = "enforce_lf";
       format_on_save = "on";
-      autosave = "off";
+      autosave = {
+        after_delay = {
+          milliseconds = 1000;
+        };
+      };
       agent_servers = {
         github-copilot-cli = {
           default_config_options = {
@@ -107,6 +112,25 @@
             "nixd"
             "!nil"
           ];
+          formatter = {
+            external = {
+              command = "nixfmt";
+              arguments = [ ];
+            };
+          };
+          format_on_save = "on";
+        };
+        "Shell Script" = {
+          formatter = {
+            external = {
+              command = "shfmt";
+              arguments = [
+                "-i"
+                "2"
+                "-ci"
+              ];
+            };
+          };
           format_on_save = "on";
         };
       };

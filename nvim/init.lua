@@ -19,7 +19,9 @@ vim.pack.add({
   gh .. "/nvim-telescope/telescope.nvim",
 })
 
--- Telescope setup & keymaps (uses your installed `fd` and `ripgrep`)
+require("nvim-web-devicons").setup()
+
+-- Telescope setup & keymaps (uses installed `fd` and `ripgrep`)
 local telescope = require("telescope")
 local builtin = require("telescope.builtin")
 
@@ -64,7 +66,7 @@ vim.lsp.config("nixd", {
         expr = 'import (builtins.getFlake "/home/etheisen/nixos-config").inputs.nixos-raspberrypi.inputs.nixpkgs { }',
       },
       formatting = {
-        command = { "nix", "fmt" },
+        command = { "nixfmt" },
       },
       options = {
         nixos = {
@@ -88,9 +90,16 @@ vim.lsp.config("ruff", {
   root_markers = { "pyproject.toml", "ruff.toml", ".git" },
 })
 
-vim.lsp.enable({ "nixd", "basedpyright", "ruff" })
+-- Native LSP: clangd (C / C++)
+vim.lsp.config("clangd", {
+  cmd = { "clangd", "--background-index" },
+  filetypes = { "c", "cpp", "objc", "objcpp" },
+  root_markers = { "compile_commands.json", "CMakeLists.txt", "meson.build", ".git" },
+})
 
--- Enable built-in LSP autocomplete & format on save
+vim.lsp.enable({ "nixd", "basedpyright", "ruff", "clangd" })
+
+-- Enable built-in LSP autocomplete on attach
 vim.api.nvim_create_autocmd("LspAttach", {
   callback = function(args)
     local client = vim.lsp.get_client_by_id(args.data.client_id)
@@ -100,10 +109,23 @@ vim.api.nvim_create_autocmd("LspAttach", {
   end,
 })
 
+-- Format Nix, Python, and C/C++ via LSP on save
 vim.api.nvim_create_autocmd("BufWritePre", {
-  pattern = { "*.nix", "*.py" },
+  pattern = { "*.nix", "*.py", "*.c", "*.cpp", "*.h", "*.hpp" },
   callback = function()
     vim.lsp.buf.format({ async = false })
   end,
 })
 
+-- Format shell scripts with shfmt on save (with undo guard on syntax error)
+vim.api.nvim_create_autocmd("BufWritePre", {
+  pattern = { "*.sh", "*.bash" },
+  callback = function()
+    local view = vim.fn.winsaveview()
+    vim.cmd("silent! %!shfmt -i 2 -ci")
+    if vim.v.shell_error ~= 0 then
+      vim.cmd("silent undo")
+    end
+    vim.fn.winrestview(view)
+  end,
+})
