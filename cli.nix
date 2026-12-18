@@ -3,7 +3,6 @@
 {
   home.packages = with pkgs; [
     htop
-    hyfetch
     tmux
   ];
 
@@ -14,20 +13,48 @@
     initExtra = ''
       # Interactive line editor with completion menus, autosuggestions & syntax highlighting
       source ${pkgs.blesh}/share/blesh/ble.sh --noattach
-      [[ ''${BLE_VERSION-} ]] && ble-attach
+      if [[ ''${BLE_VERSION-} ]]; then
+        ble-bind -f 'RET' 'accept-line'
+        ble-attach
+      fi
     '';
 
     shellAliases = {
       more = "less";
-      hm-switch = ''nh home switch -- --override-input nixpkgs "$(nix eval --raw ~/nixos-config#nixosConfigurations.capybara._module.specialArgs.nixpkgs.outPath)"'';
+      hm-switch = ''nh home switch -- --no-write-lock-file --override-input nixpkgs "$(nix eval --raw ~/nixos-config#nixosConfigurations.capybara._module.specialArgs.nixpkgs.outPath)"'';
       hm-edit = "${pkgs.zed-editor}/bin/zeditor ~/.config/home-manager/home.nix";
       zed = "${pkgs.zed-editor}/bin/zeditor";
+    };
+  };
+
+  programs.fish = {
+    enable = true;
+
+    interactiveShellInit = ''
+      set -g fish_greeting ""
+    '';
+
+    shellAliases = {
+      more = "less";
+      hm-edit = "${pkgs.zed-editor}/bin/zeditor ~/.config/home-manager/home.nix";
+      zed = "${pkgs.zed-editor}/bin/zeditor";
+    };
+
+    functions = {
+      hm-switch = {
+        description = "Switch Home Manager using nixos-config's pinned nixpkgs";
+        body = ''
+          set -l nixpkgs_path (nix eval --raw ~/nixos-config#nixosConfigurations.capybara._module.specialArgs.nixpkgs.outPath)
+          nh home switch -- --no-write-lock-file --override-input nixpkgs $nixpkgs_path $argv
+        '';
+      };
     };
   };
 
   programs.fzf = {
     enable = true;
     enableBashIntegration = true;
+    enableFishIntegration = true;
     defaultCommand = "fd --type f --hidden --follow --exclude .git";
     fileWidgetCommand = "fd --type f --hidden --follow --exclude .git";
     changeDirWidgetCommand = "fd --type d --hidden --follow --exclude .git";
