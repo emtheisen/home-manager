@@ -8,21 +8,77 @@
       url = "github:nix-community/home-manager/release-26.05";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    treefmt-nix = {
+      url = "github:numtide/treefmt-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
-  outputs = { nixpkgs, home-manager, ... }:
+  outputs =
+    {
+      self,
+      nixpkgs,
+      home-manager,
+      treefmt-nix,
+      ...
+    }:
     let
-      system = "aarch64-linux";
-      pkgs = nixpkgs.legacyPackages.${system};
-    in {
-      homeConfigurations = {
-        "etheisen" = home-manager.lib.homeManagerConfiguration {
-          inherit pkgs;
+      supportedSystems = [
+        "aarch64-linux"
+        "x86_64-linux"
+      ];
+      forAllSystems = nixpkgs.lib.genAttrs supportedSystems;
 
-          # Explicitly pass pkgs into the internal module evaluation loop
-          extraSpecialArgs = { inherit pkgs; };
+      treefmtEval = forAllSystems (
+        system: treefmt-nix.lib.evalModule nixpkgs.legacyPackages.${system} ./treefmt.nix
+      );
 
+      mkHome =
+        {
+          system ? "aarch64-linux",
+          isNixOS ? true,
+        }:
+        home-manager.lib.homeManagerConfiguration {
+          pkgs = nixpkgs.legacyPackages.${system};
+          extraSpecialArgs = {
+            inherit isNixOS;
+          };
           modules = [ ./home.nix ];
+        };
+    in
+    {
+      formatter = forAllSystems (system: treefmtEval.${system}.config.build.wrapper);
+
+      checks = forAllSystems (system: {
+        formatting = treefmtEval.${system}.config.build.check self;
+      });
+
+      homeConfigurations = {
+        # NixOS hosts (auto-selected by `nh home switch`)
+        "etheisen@aarch64-linux" = mkHome {
+          system = "aarch64-linux";
+          isNixOS = true;
+        };
+        "etheisen@x86_64-linux" = mkHome {
+          system = "x86_64-linux";
+          isNixOS = true;
+        };
+
+        # Non-NixOS aarch64 Linux hosts (Pop!_OS / Ubuntu)
+        "etheisen@pop-os" = mkHome {
+          system = "aarch64-linux";
+          isNixOS = false;
+        };
+        "etheisen@meerkat" = mkHome {
+          system = "aarch64-linux";
+          isNixOS = false;
+        };
+
+        # Default fallback
+        "etheisen" = mkHome {
+          system = "aarch64-linux";
+          isNixOS = true;
         };
       };
     };

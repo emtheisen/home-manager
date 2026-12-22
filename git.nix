@@ -1,12 +1,18 @@
-{ config, pkgs, ... }:
-
 {
-  # Centralized Package Registrations for version control
+  config,
+  pkgs,
+  isNixOS,
+  ...
+}:
+
+let
+  editorBin = if isNixOS then "${pkgs.zed-editor}/bin/zeditor" else "zeditor";
+  caBundle = "${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt";
+in
+{
   home.packages = with pkgs; [
-    git
     git-lfs
-    gh # GitHub CLI
-    delta
+    gh
   ];
 
   programs.delta = {
@@ -16,9 +22,13 @@
     options = {
       features = "tokyonight_night";
       dark = true;
+      navigate = true;
+      hyperlinks = true;
+      side-by-side = true;
+      hyperlinks-file-link-format = "${editorBin} {path}:{line}:{column}";
       line-numbers = true;
+      true-color = "always";
 
-      # Crisp layout styles for standard diff visualization
       minus-style = "syntax #330011";
       minus-emph-style = "syntax bold #80002a";
       plus-style = "syntax #001a00";
@@ -30,40 +40,22 @@
   programs.git = {
     enable = true;
 
-    # Injects a bundle of dozens of delta themes cleanly as a path type
     includes = [
       {
-        path = pkgs.fetchFromGitHub {
-          owner = "dandavison";
-          repo = "delta";
-          rev = "main";
-          sha256 = "sha256-EJ2UraZ4uDBviMgbah+0szgyNcHqVb5yMa6avVcLd+4=";
-        } + "/themes.gitconfig";
+        path = "${pkgs.delta}/share/delta/themes.gitconfig";
       }
     ];
 
     settings = {
-      user.name = "Erik Theisen";
-      user.email = "88679314+emtheisen@users.noreply.github.com";
+      user = {
+        name = "Erik Theisen";
+        email = "88679314+emtheisen@users.noreply.github.com";
+      };
       init.defaultBranch = "main";
 
       core = {
-        editor = "${pkgs.zed-editor}/bin/zeditor";
-        pager = "${pkgs.delta}/bin/delta";
+        editor = editorBin;
         excludesfile = "${config.home.homeDirectory}/.gitignore_global";
-      };
-
-      interactive = {
-        diffFilter = "${pkgs.delta}/bin/delta --color-only";
-      };
-
-      delta = {
-        navigate = true;
-        hyperlinks = true;
-        side-by-side = true;
-        hyperlinks-file-link-format = "${pkgs.zed-editor}/bin/zeditor {path}:{line}:{column}";
-        line-numbers = true;
-        true-color = "always";
       };
 
       merge.conflictStyle = "zdiff3";
@@ -74,17 +66,17 @@
 
       http = {
         postBuffer = 2048576000;
-        sslCAinfo = "/etc/ssl/certs/ca-certificates.crt";
+        sslCAinfo = caBundle;
       };
       https = {
         postBuffer = 2048576000;
-        sslCAinfo = "/etc/ssl/certs/ca-certificates.crt";
+        sslCAinfo = caBundle;
       };
 
       filter.lfs = {
-        clean = "${pkgs.git-lfs}/git-lfs/bin/git-lfs clean -- %f";
-        smudge = "${pkgs.git-lfs}/git-lfs/bin/git-lfs smudge -- %f";
-        process = "${pkgs.git-lfs}/git-lfs/bin/git-lfs filter-process";
+        clean = "${pkgs.git-lfs}/bin/git-lfs clean -- %f";
+        smudge = "${pkgs.git-lfs}/bin/git-lfs smudge -- %f";
+        process = "${pkgs.git-lfs}/bin/git-lfs filter-process";
         required = true;
       };
 

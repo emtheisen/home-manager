@@ -1,5 +1,13 @@
-{ pkgs, ... }:
+{
+  lib,
+  pkgs,
+  isNixOS,
+  ...
+}:
 
+let
+  editorBin = if isNixOS then "${pkgs.zed-editor}/bin/zeditor" else "zeditor";
+in
 {
   home.packages = with pkgs; [
     htop
@@ -25,9 +33,10 @@
     shellAliases = {
       vi = "nvim";
       more = "less";
-      hm-switch = ''nh home switch -- --no-write-lock-file --override-input nixpkgs "$(nix eval --raw ~/nixos-config#nixosConfigurations.capybara._module.specialArgs.nixpkgs.outPath)"'';
-      hm-edit = "${pkgs.zed-editor}/bin/zeditor ~/.config/home-manager/home.nix";
-      zed = "${pkgs.zed-editor}/bin/zeditor";
+      hm-switch = "nh home switch";
+      hm-update = "nix flake update --flake ~/.config/home-manager && nh home switch";
+      hm-edit = "${editorBin} ~/.config/home-manager/home.nix";
+      zed = editorBin;
       icat = "kitten icat";
       kdiff = "kitten diff";
       kssh = "kitten ssh";
@@ -51,21 +60,13 @@
     shellAliases = {
       vi = "nvim";
       more = "less";
-      hm-edit = "${pkgs.zed-editor}/bin/zeditor ~/.config/home-manager/home.nix";
-      zed = "${pkgs.zed-editor}/bin/zeditor";
+      hm-switch = "nh home switch";
+      hm-update = "nix flake update --flake ~/.config/home-manager; and nh home switch";
+      hm-edit = "${editorBin} ~/.config/home-manager/home.nix";
+      zed = editorBin;
       icat = "kitten icat";
       kdiff = "kitten diff";
       kssh = "kitten ssh";
-    };
-
-    functions = {
-      hm-switch = {
-        description = "Switch Home Manager using nixos-config's pinned nixpkgs";
-        body = ''
-          set -l nixpkgs_path (nix eval --raw ~/nixos-config#nixosConfigurations.capybara._module.specialArgs.nixpkgs.outPath)
-          nh home switch -- --no-write-lock-file --override-input nixpkgs $nixpkgs_path $argv
-        '';
-      };
     };
   };
 
@@ -103,7 +104,7 @@
 
   programs.kitty = {
     enable = true;
-    package = pkgs.kitty;
+    package = lib.mkIf (!isNixOS) null;
     themeFile = "tokyo_night_night";
 
     font = {
@@ -116,7 +117,7 @@
       shell = "fish";
       enable_audio_bell = false;
 
-      # KDE Plasma 6 Wayland window integration
+      # Wayland window integration
       linux_display_server = "wayland";
       wayland_titlebar_color = "background";
       window_padding_width = 6;
@@ -208,7 +209,7 @@
         src = pkgs.fetchFromGitHub {
           owner = "folke";
           repo = "tokyonight.nvim";
-          rev = "main";
+          rev = "5da1b76e64daf4c5d410f06bcb6b9cb640da7dfd";
           sha256 = "sha256-St4visVKXjDxXBapCa8c+TomBbQps4EtkO3mDTyBUK0=";
         };
         file = "extras/sublime/tokyonight_night.tmTheme";
