@@ -21,12 +21,6 @@ in
     homeDirectory = "/home/etheisen";
     stateVersion = "26.05";
 
-    # Swap Caps Lock and Ctrl keys for user convenience
-    keyboard = {
-      layout = "us";
-      options = [ "ctrl:swapcaps" ];
-    };
-
     packages = with pkgs; [
       nh
       fd
@@ -45,6 +39,19 @@ in
       BAT_THEME = "tokyonight_night";
     };
   };
+
+  # Swap Caps Lock and Ctrl keys for user convenience
+  xdg.configFile."kxkbrc".text = ''
+    [Layout]
+    DisplayNames=
+    LayoutList=us
+    LayoutLoopCount=-1
+    Model=pc105
+    Options=ctrl:swapcaps
+    ResetOldOptions=true
+    Use=true
+    VariantList=
+  '';
 
   fonts.fontconfig.enable = !isNixOS;
 
