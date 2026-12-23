@@ -21,6 +21,12 @@ in
     homeDirectory = "/home/etheisen";
     stateVersion = "26.05";
 
+    # Swap Caps Lock and Ctrl keys for user convenience
+    keyboard = {
+      layout = "us";
+      options = [ "ctrl:swapcaps" ];
+    };
+
     packages = with pkgs; [
       nh
       fd
