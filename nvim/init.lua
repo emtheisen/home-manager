@@ -106,7 +106,28 @@ vim.lsp.config("clangd", {
 	root_markers = { "compile_commands.json", "CMakeLists.txt", "meson.build", ".git" },
 })
 
-vim.lsp.enable({ "nixd", "basedpyright", "ruff", "clangd" })
+-- Native LSP: elixir-ls (Elixir)
+vim.lsp.config("elixirls", {
+	cmd = { "elixir-ls" },
+	filetypes = { "elixir", "eelixir", "heex", "surface" },
+	root_markers = { "mix.exs", ".git" },
+})
+
+-- Native LSP: elp (Erlang)
+vim.lsp.config("elp", {
+	cmd = { "elp", "server" },
+	filetypes = { "erlang" },
+	root_markers = { "rebar.config", "erlang.mk", ".git" },
+})
+
+-- Native LSP: hls (Haskell)
+vim.lsp.config("hls", {
+	cmd = { "haskell-language-server-wrapper", "--lsp" },
+	filetypes = { "haskell", "lhaskell", "cabal" },
+	root_markers = { "hie.yaml", "cabal.project", "stack.yaml", ".git" },
+})
+
+vim.lsp.enable({ "nixd", "basedpyright", "ruff", "clangd", "elixirls", "elp", "hls" })
 
 -- Enable built-in LSP autocomplete on attach
 vim.api.nvim_create_autocmd("LspAttach", {
@@ -118,9 +139,21 @@ vim.api.nvim_create_autocmd("LspAttach", {
 	end,
 })
 
--- Format Nix, Python, and C/C++ via LSP on save
+-- Format Nix, Python, C/C++, Elixir, Erlang, and Haskell via LSP on save
 vim.api.nvim_create_autocmd("BufWritePre", {
-	pattern = { "*.nix", "*.py", "*.c", "*.cpp", "*.h", "*.hpp" },
+	pattern = {
+		"*.nix",
+		"*.py",
+		"*.c",
+		"*.cpp",
+		"*.h",
+		"*.hpp",
+		"*.ex",
+		"*.exs",
+		"*.erl",
+		"*.hrl",
+		"*.hs",
+	},
 	callback = function()
 		vim.lsp.buf.format({ async = false })
 	end,

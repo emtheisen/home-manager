@@ -72,6 +72,9 @@
   "auto_install_extensions": {
     "nix": true,
     "toml": true,
+    "elixir": true,
+    "erlang": true,
+    "haskell": true,
   },
   "lsp": {
     "nixd": {
@@ -87,6 +90,23 @@
             "expr": "(builtins.getFlake \"/home/etheisen/.config/home-manager\").homeConfigurations.etheisen.options",
           },
         },
+      },
+    },
+    "elixir-ls": {
+      "binary": {
+        "path": "elixir-ls",
+      },
+    },
+    "elp": {
+      "binary": {
+        "path": "elp",
+        "arguments": ["server"],
+      },
+    },
+    "hls": {
+      "binary": {
+        "path": "haskell-language-server-wrapper",
+        "arguments": ["--lsp"],
       },
     },
   },
@@ -109,6 +129,15 @@
         },
       },
       "format_on_save": "on",
+    },
+    "Elixir": {
+      "language_servers": ["elixir-ls", "!next-ls", "!lexical"],
+    },
+    "Erlang": {
+      "language_servers": ["elp", "!erlang-ls"],
+    },
+    "Haskell": {
+      "language_servers": ["hls"],
     },
   },
 }
