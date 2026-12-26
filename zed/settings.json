@@ -95,8 +95,8 @@
       "language_servers": ["nixd", "!nil"],
       "formatter": {
         "external": {
-          "command": "nix",
-          "arguments": ["fmt"],
+          "command": "nixfmt",
+          "arguments": [],
         },
       },
       "format_on_save": "on",

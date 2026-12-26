@@ -30,6 +30,10 @@ in
       nerd-fonts.symbols-only
     ];
 
+    sessionPath = [
+      "$HOME/.cargo/bin"
+    ];
+
     sessionVariables = {
       NH_HOME_FLAKE = "/home/etheisen/.config/home-manager";
       EDITOR = editorBin;
@@ -56,6 +60,13 @@ in
   fonts.fontconfig.enable = !isNixOS;
 
   nixpkgs.config.allowUnfree = true;
+
+  programs.fish = {
+    enable = true;
+    interactiveShellInit = ''
+      fish_add_path -g "$HOME/.cargo/bin"
+    '';
+  };
 
   programs.home-manager.enable = true;
 }
