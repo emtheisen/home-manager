@@ -127,7 +127,14 @@ vim.lsp.config("hls", {
 	root_markers = { "hie.yaml", "cabal.project", "stack.yaml", ".git" },
 })
 
-vim.lsp.enable({ "nixd", "basedpyright", "ruff", "clangd", "elixirls", "elp", "hls" })
+-- Native LSP: gopls (Go)
+vim.lsp.config("gopls", {
+	cmd = { "gopls" },
+	filetypes = { "go", "gomod", "gowork", "gotmpl" },
+	root_markers = { "go.work", "go.mod", ".git" },
+})
+
+vim.lsp.enable({ "nixd", "basedpyright", "ruff", "clangd", "elixirls", "elp", "hls", "gopls" })
 
 -- Enable built-in LSP autocomplete on attach
 vim.api.nvim_create_autocmd("LspAttach", {
@@ -153,6 +160,7 @@ vim.api.nvim_create_autocmd("BufWritePre", {
 		"*.erl",
 		"*.hrl",
 		"*.hs",
+		"*.go",
 	},
 	callback = function()
 		vim.lsp.buf.format({ async = false })

@@ -49,7 +49,7 @@ in
 
     interactiveShellInit = ''
       set -g fish_greeting ""
-      fish_add_path -g "$HOME/.cargo/bin"
+      fish_add_path -g "$HOME/.cargo/bin" "$HOME/go/bin"
     '';
 
     plugins = [

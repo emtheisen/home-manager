@@ -109,6 +109,11 @@
         "arguments": ["--lsp"],
       },
     },
+    "gopls": {
+      "binary": {
+        "path": "gopls",
+      },
+    },
   },
   "languages": {
     "Nix": {

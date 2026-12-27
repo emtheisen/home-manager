@@ -1,0 +1,8 @@
+# Editor backup files
+*.swp
+*~
+.DS_Store
+
+# Jupyter notebook files
+*.ipynb
+.ipynb_checkpoints
