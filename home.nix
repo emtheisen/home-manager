@@ -1,4 +1,5 @@
 {
+  lib,
   pkgs,
   isNixOS,
   ...
@@ -8,6 +9,10 @@ let
   editorBin = if isNixOS then "${pkgs.zed-editor}/bin/zeditor" else "zeditor";
 in
 {
+  _module.args = {
+    inherit editorBin;
+  };
+
   imports = [
     ./cli.nix
     ./git.nix
@@ -21,14 +26,18 @@ in
     homeDirectory = "/home/etheisen";
     stateVersion = "26.05";
 
-    packages = with pkgs; [
-      nh
-      fd
-      ripgrep
-      nerd-fonts.jetbrains-mono
-      nerd-fonts.fira-code
-      nerd-fonts.symbols-only
-    ];
+    packages =
+      with pkgs;
+      [
+        fd
+        ripgrep
+        nerd-fonts.jetbrains-mono
+        nerd-fonts.fira-code
+        nerd-fonts.symbols-only
+      ]
+      ++ lib.optionals (!isNixOS) [
+        nh
+      ];
 
     sessionPath = [
       "$HOME/.cargo/bin"
@@ -60,13 +69,6 @@ in
   fonts.fontconfig.enable = !isNixOS;
 
   nixpkgs.config.allowUnfree = true;
-
-  programs.fish = {
-    enable = true;
-    interactiveShellInit = ''
-      fish_add_path -g "$HOME/.cargo/bin"
-    '';
-  };
 
   programs.home-manager.enable = true;
 }

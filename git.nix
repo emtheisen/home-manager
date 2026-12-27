@@ -1,12 +1,11 @@
 {
   config,
   pkgs,
-  isNixOS,
+  editorBin,
   ...
 }:
 
 let
-  editorBin = if isNixOS then "${pkgs.zed-editor}/bin/zeditor" else "zeditor";
   caBundle = "${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt";
 in
 {
@@ -80,7 +79,7 @@ in
         required = true;
       };
 
-      safe.directory = "";
+      safe.directory = "*";
     };
   };
 }

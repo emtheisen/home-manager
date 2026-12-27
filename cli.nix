@@ -2,16 +2,25 @@
   lib,
   pkgs,
   isNixOS,
+  editorBin,
   ...
 }:
 
 let
-  editorBin = if isNixOS then "${pkgs.zed-editor}/bin/zeditor" else "zeditor";
+  commonAliases = {
+    vi = "nvim";
+    more = "less";
+    hm-switch = "nh home switch";
+    hm-edit = "${editorBin} ~/.config/home-manager/home.nix";
+    zed = editorBin;
+    icat = "kitten icat";
+    kdiff = "kitten diff";
+    kssh = "kitten ssh";
+  };
 in
 {
   home.packages = with pkgs; [
     htop
-    tmux
   ];
 
   programs.bash = {
@@ -30,16 +39,8 @@ in
       fi
     '';
 
-    shellAliases = {
-      vi = "nvim";
-      more = "less";
-      hm-switch = "nh home switch";
+    shellAliases = commonAliases // {
       hm-update = "nix flake update --flake ~/.config/home-manager && nh home switch";
-      hm-edit = "${editorBin} ~/.config/home-manager/home.nix";
-      zed = editorBin;
-      icat = "kitten icat";
-      kdiff = "kitten diff";
-      kssh = "kitten ssh";
     };
   };
 
@@ -48,6 +49,7 @@ in
 
     interactiveShellInit = ''
       set -g fish_greeting ""
+      fish_add_path -g "$HOME/.cargo/bin"
     '';
 
     plugins = [
@@ -57,16 +59,8 @@ in
       }
     ];
 
-    shellAliases = {
-      vi = "nvim";
-      more = "less";
-      hm-switch = "nh home switch";
+    shellAliases = commonAliases // {
       hm-update = "nix flake update --flake ~/.config/home-manager; and nh home switch";
-      hm-edit = "${editorBin} ~/.config/home-manager/home.nix";
-      zed = editorBin;
-      icat = "kitten icat";
-      kdiff = "kitten diff";
-      kssh = "kitten ssh";
     };
   };
 
