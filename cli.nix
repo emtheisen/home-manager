@@ -10,6 +10,10 @@ let
   commonAliases = {
     vi = "nvim";
     more = "less";
+    man = "batman";
+    watch = "batwatch";
+    bdiff = "batdiff";
+    bgrep = "batgrep";
     hm-switch = "nh home switch";
     hm-edit = "${editorBin} ~/.config/home-manager/home.nix";
     zed = editorBin;
@@ -58,6 +62,23 @@ in
         src = pkgs.fishPlugins.done.src;
       }
     ];
+
+    functions = lib.mkIf isNixOS {
+      os-update = {
+        description = "Safely update nixos-config flake without uncached qtwebengine builds";
+        body = ''
+          set -l repo ~/Projects/nixos/nixos-config
+          nix flake update --flake $repo nixpkgs disko impermanence treefmt-nix
+          nix flake update --flake $repo nixos-raspberrypi
+          if nix build "$repo#nixosConfigurations.capybara.config.system.build.toplevel" --dry-run 2>&1 | awk '/will be built:/,/will be fetched:/' | grep -q qtwebengine
+            echo "Skipping nixos-raspberrypi bump (aarch64 qtwebengine not yet cached on Hydra); keeping current pin."
+            git -C $repo checkout HEAD -- flake.lock
+            nix flake update --flake $repo nixpkgs disko impermanence treefmt-nix
+          end
+          nh os switch $repo -H capybara
+        '';
+      };
+    };
 
     shellAliases = commonAliases // {
       hm-update = "nix flake update --flake ~/.config/home-manager; and nh home switch";
