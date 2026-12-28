@@ -41,6 +41,22 @@ in
         ble-bind -m vi_imap -f 'C-m' 'accept-line syntax'
         ble-attach
       fi
+    ''
+    + lib.optionalString isNixOS ''
+
+      os-update() {
+        local repo="$HOME/Projects/nixos/nixos-config"
+        nix flake update --flake "$repo" nixpkgs disko impermanence treefmt-nix
+        nix flake update --flake "$repo" nixos-raspberrypi
+        if nix build "$repo#nixosConfigurations.capybara.config.system.build.toplevel" --dry-run 2>&1 \
+          | awk '/will be built:/,/will be fetched:/' \
+          | grep -q qtwebengine; then
+          echo "Skipping nixos-raspberrypi bump (aarch64 qtwebengine not yet cached on Hydra); keeping current pin."
+          git -C "$repo" checkout HEAD -- flake.lock
+          nix flake update --flake "$repo" nixpkgs disko impermanence treefmt-nix
+        fi
+        nh os switch "$repo" -H capybara
+      }
     '';
 
     shellAliases = commonAliases // {
