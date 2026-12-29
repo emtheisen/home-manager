@@ -7,6 +7,14 @@
 }:
 
 let
+  iambLauncher = pkgs.writeShellScriptBin "iamb-matrix" ''
+    exec ${pkgs.foot}/bin/foot \
+      --app-id=iamb-matrix \
+      --title=iamb \
+      --window-size-chars=140x42 \
+      iamb "$@"
+  '';
+
   commonAliases = {
     vi = "nvim";
     more = "less";
@@ -20,11 +28,13 @@ let
     icat = "kitten icat";
     kdiff = "kitten diff";
     kssh = "kitten ssh";
+    iamb-win = "iamb-matrix";
   };
 in
 {
-  home.packages = with pkgs; [
-    htop
+  home.packages = [
+    pkgs.htop
+    iambLauncher
   ];
 
   programs.bash = {
@@ -172,6 +182,37 @@ in
     };
   };
 
+  programs.foot = {
+    enable = true;
+    package = lib.mkIf (!isNixOS) null;
+    settings = {
+      main = {
+        font = "JetBrainsMono Nerd Font:size=10";
+        pad = "6x6";
+      };
+      colors = {
+        background = "1a1b26";
+        foreground = "c0caf5";
+        regular0 = "15161e";
+        regular1 = "f7768e";
+        regular2 = "9ece6a";
+        regular3 = "e0af68";
+        regular4 = "7aa2f7";
+        regular5 = "bb9af7";
+        regular6 = "7dcfff";
+        regular7 = "a9b1d6";
+        bright0 = "414868";
+        bright1 = "f7768e";
+        bright2 = "9ece6a";
+        bright3 = "e0af68";
+        bright4 = "7aa2f7";
+        bright5 = "bb9af7";
+        bright6 = "7dcfff";
+        bright7 = "c0caf5";
+      };
+    };
+  };
+
   xdg.configFile."kitty/diff.conf".text = ''
     # Tokyo Night theme for `kitten diff` (kdiff)
     pygments_style monokai
@@ -221,6 +262,51 @@ in
     dark_select_bg #283457
     select_fg #c0caf5
     dark_select_fg #c0caf5
+  '';
+
+  xdg.configFile."iamb/config.toml".text = ''
+    default_profile = "default"
+
+    [profiles.default]
+    user_id = "@emtheisen:matrix.org"
+
+    [settings]
+    reaction_display = true
+    read_receipt_send = true
+    read_receipt_display = true
+    typing_notice_send = true
+    typing_notice_display = true
+  '';
+
+  xdg.dataFile."icons/hicolor/scalable/apps/iamb.svg".text = ''
+    <svg xmlns="${"http://w3.org" + "/2000/svg"}" viewBox="0 0 128 128">
+      <rect width="128" height="128" rx="28" fill="#1a1b26"/>
+      <rect x="6" y="6" width="116" height="116" rx="22" fill="none" stroke="#7aa2f7" stroke-width="4"/>
+      <text x="22" y="54" font-family="monospace" font-size="30" font-weight="bold" fill="#9ece6a">[m]</text>
+      <text x="22" y="96" font-family="monospace" font-size="32" font-weight="bold" fill="#c0caf5">iamb_</text>
+    </svg>
+  '';
+
+  # Hide upstream system `iamb.desktop` (`Terminal=true`, which launches inside default terminal Kitty)
+  xdg.dataFile."applications/iamb.desktop".text = ''
+    [Desktop Entry]
+    Type=Application
+    Name=iamb
+    NoDisplay=true
+  '';
+
+  xdg.dataFile."applications/iamb-matrix.desktop".text = ''
+    [Desktop Entry]
+    Version=1.5
+    Type=Application
+    Name=iamb
+    GenericName=Matrix Terminal Client
+    Comment=A Matrix client for Vim addicts
+    Exec=${iambLauncher}/bin/iamb-matrix
+    Icon=iamb
+    Terminal=false
+    Categories=Network;InstantMessaging;
+    StartupWMClass=iamb-matrix
   '';
 
   programs.bat = {
