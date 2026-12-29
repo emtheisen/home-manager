@@ -21,6 +21,19 @@
         "type": "github"
       }
     },
+    "local-accounts": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798526832,
+        "narHash": "sha256-C+VEgWtwkYxQ20H7A2z4oGT46sUlIaghgzEMlkuEnSo=",
+        "path": "/persist/home-manager",
+        "type": "path"
+      },
+      "original": {
+        "path": "/persist/home-manager",
+        "type": "path"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1798067562,
@@ -40,6 +53,7 @@
     "root": {
       "inputs": {
         "home-manager": "home-manager",
+        "local-accounts": "local-accounts",
         "nixpkgs": "nixpkgs",
         "treefmt-nix": "treefmt-nix"
       }

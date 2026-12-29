@@ -13,6 +13,11 @@
       url = "github:numtide/treefmt-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    local-accounts = {
+      url = "path:/persist/home-manager";
+      flake = false;
+    };
   };
 
   outputs =
@@ -21,6 +26,7 @@
       nixpkgs,
       home-manager,
       treefmt-nix,
+      local-accounts,
       ...
     }:
     let
@@ -34,6 +40,8 @@
         system: treefmt-nix.lib.evalModule nixpkgs.legacyPackages.${system} ./treefmt.nix
       );
 
+      accountsData = import "${local-accounts}/local-accounts.nix";
+
       mkHome =
         {
           system ? "aarch64-linux",
@@ -43,6 +51,7 @@
           pkgs = nixpkgs.legacyPackages.${system};
           extraSpecialArgs = {
             inherit isNixOS;
+            localAccounts = accountsData;
           };
           modules = [ ./home.nix ];
         };

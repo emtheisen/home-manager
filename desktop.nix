@@ -25,6 +25,10 @@ let
   };
 in
 {
+  imports = [
+    ./thunderbird.nix
+  ];
+
   home.packages =
     (with pkgs.nerd-fonts; [
       jetbrains-mono
