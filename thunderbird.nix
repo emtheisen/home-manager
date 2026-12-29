@@ -63,6 +63,10 @@ let
           value = cal.color;
         }
         {
+          name = "${prefix}.disabled";
+          value = false;
+        }
+        {
           name = "${prefix}.name";
           value = cal.name;
         }
@@ -85,6 +89,9 @@ let
       ]
     ) icloudCalendars
   );
+
+  icloudId = builtins.hashString "sha256" "icloud";
+  earthlinkId = builtins.hashString "sha256" "earthlink";
 in
 {
   programs.thunderbird = {
@@ -107,10 +114,18 @@ in
         "ldap_2.servers.card.dirType" = 102;
         "ldap_2.servers.card.filename" = "abook-1.sqlite";
 
+        # Keep iCloud as the top/default account, followed by EarthLink and Matrix chat (`account6`)
+        "mail.accountmanager.defaultaccount" = lib.mkForce "account_${icloudId}";
+        "mail.accountmanager.accounts" = lib.mkForce "account_${icloudId},account_${earthlinkId},account6";
+
         # Built-in Thunderbird Matrix chat account (`prpl-matrix`)
+        # Note: `options.accessToken` and `options.deviceId` stay in mutable `prefs.js` (not Git)
+        "messenger.account.account1.alias" = "Crayon";
+        "messenger.account.account1.autoLogin" = true;
         "messenger.account.account1.name" = localAccounts.matrix.userName;
-        "messenger.account.account1.protocol" = "prpl-matrix";
-        "messenger.accounts" = "account1";
+        "messenger.account.account1.options.userId" = localAccounts.matrix.userName;
+        "messenger.account.account1.prpl" = "prpl-matrix";
+        "messenger.options.messagesStyle.variant" = "Dark";
         "mail.account.account6.server" = "server9";
         "mail.server.server9.hostname" = "prpl-matrix";
         "mail.server.server9.imAccount" = "account1";
@@ -121,7 +136,19 @@ in
     };
   };
 
-  # Mirror Home Manager's generated user.js into XDG ~/.config/thunderbird/default/user.js
+  # Keep Thunderbird's profile registry and user.js in XDG ~/.config/thunderbird/
+  xdg.configFile."thunderbird/profiles.ini".text = ''
+    [General]
+    StartWithLastProfile=1
+    Version=2
+
+    [Profile0]
+    Name=default
+    IsRelative=1
+    Path=default
+    Default=1
+  '';
+
   xdg.configFile."thunderbird/default/user.js".source =
     config.home.file.".thunderbird/default/user.js".source;
 
