@@ -13,7 +13,7 @@ let
     watch = "batwatch";
     bdiff = "batdiff";
     bgrep = "batgrep";
-    hm-switch = "nh home switch";
+    hm-switch = "nix flake lock --update-input local-accounts --flake ~/.config/home-manager && nh home switch";
     hm-edit = "nvim ~/.config/home-manager/home.nix";
   };
 in
