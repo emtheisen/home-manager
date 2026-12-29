@@ -1,5 +1,6 @@
 {
   config,
+  lib,
   pkgs,
   editorBin,
   localAccounts,
@@ -54,7 +55,7 @@ in
       init.defaultBranch = "main";
 
       core = {
-        editor = editorBin;
+        editor = "nvim";
         excludesfile = "${config.home.homeDirectory}/.gitignore_global";
       };
 
@@ -83,4 +84,19 @@ in
       safe.directory = "*";
     };
   };
+
+  # Strip auto-generated `[sendemail.*]` sections injected by `accounts.email.accounts`
+  # while preserving `programs.git` and `programs.delta` settings
+  xdg.configFile."git/config".source = lib.mkForce (
+    pkgs.writeText "git-config" (
+      (lib.generators.toGitINI (
+        lib.filterAttrs (k: _: !(lib.hasPrefix "sendemail." k)) config.programs.git.iniContent
+      ))
+      + ''
+
+        [include]
+        	path = "${pkgs.delta}/share/delta/themes.gitconfig"
+      ''
+    )
+  );
 }
