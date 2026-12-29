@@ -6,7 +6,7 @@
 }:
 
 let
-  editorBin = if isNixOS then "${pkgs.zed-editor}/bin/zeditor" else "zeditor";
+  editorBin = if isNixOS then "${pkgs.zed-editor}/bin/zeditor" else "zed";
 in
 {
   _module.args = {
@@ -15,6 +15,7 @@ in
 
   imports = [
     ./cli.nix
+    ./desktop.nix
     ./git.nix
     ./editors.nix
   ];
@@ -31,9 +32,6 @@ in
       [
         fd
         ripgrep
-        nerd-fonts.jetbrains-mono
-        nerd-fonts.fira-code
-        nerd-fonts.symbols-only
       ]
       ++ lib.optionals (!isNixOS) [
         nh
@@ -46,28 +44,13 @@ in
 
     sessionVariables = {
       NH_HOME_FLAKE = "/home/etheisen/.config/home-manager";
-      EDITOR = editorBin;
-      VISUAL = editorBin;
+      EDITOR = "nvim";
+      VISUAL = "nvim";
       PAGER = "less";
       GOPATH = "$HOME/go";
       BAT_THEME = "tokyonight_night";
     };
   };
-
-  # Swap Caps Lock and Ctrl keys for user convenience
-  xdg.configFile."kxkbrc".text = ''
-    [Layout]
-    DisplayNames=
-    LayoutList=us
-    LayoutLoopCount=-1
-    Model=pc105
-    Options=ctrl:swapcaps
-    ResetOldOptions=true
-    Use=true
-    VariantList=
-  '';
-
-  fonts.fontconfig.enable = !isNixOS;
 
   nixpkgs.config.allowUnfree = true;
 
