@@ -2,6 +2,7 @@
   config,
   pkgs,
   editorBin,
+  localAccounts,
   ...
 }:
 
@@ -47,8 +48,8 @@ in
 
     settings = {
       user = {
-        name = "Erik Theisen";
-        email = "88679314+emtheisen@users.noreply.github.com";
+        name = localAccounts.icloud.realName;
+        email = localAccounts.icloud.address;
       };
       init.defaultBranch = "main";
 
