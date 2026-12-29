@@ -48,8 +48,8 @@ in
 
     settings = {
       user = {
-        name = localAccounts.icloud.realName;
-        email = localAccounts.icloud.address;
+        name = localAccounts.github.realName;
+        email = localAccounts.github.email;
       };
       init.defaultBranch = "main";
 
