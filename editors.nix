@@ -25,8 +25,9 @@ in
 
   programs.vscode = {
     enable = true;
-    # On non-NixOS (Pop!_OS / Ubuntu), use native VS Code so it links against host GPU drivers
-    package = lib.mkIf (!isNixOS) (pkgs.runCommand "vscode-dummy" { } "mkdir -p $out");
+    # On NixOS, use vscode.fhs so Copilot's agent host finds OpenSSL 3 in standard /lib paths;
+    # on non-NixOS (Pop!_OS / Ubuntu), defer to native VS Code
+    package = if isNixOS then pkgs.vscode.fhs else (pkgs.runCommand "vscode-dummy" { } "mkdir -p $out");
 
     profiles.default.extensions = with pkgs.vscode-extensions; [
       # Themes & icons
