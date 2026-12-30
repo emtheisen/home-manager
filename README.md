@@ -16,7 +16,7 @@ The user profile environment is decomposed into separate files grouped by functi
 ├── home.nix           # User identity, targets.genericLinux toggle, baseline CLI tools, session variables & imports
 ├── cli.nix            # Pure CLI/TUI environment: Fish, Bash (blesh), Starship, fzf, bat, htop & iamb config
 ├── desktop.nix        # GUI terminals (Kitty & Foot), Nerd Fonts, kxkbrc, iamb-matrix launcher & SVG icon
-├── thunderbird.nix    # Declarative Thunderbird profile, IMAP/SMTP accounts, iCloud CalDAV/CardDAV & Matrix chat
+├── thunderbird.nix    # Declarative Thunderbird profile, IMAP/SMTP accounts, CalDAV/CardDAV & Matrix chat
 ├── git.nix            # Git, GitHub noreply identity, gh credentials, Nix cacert SSL bundle, git-lfs & Delta
 ├── editors.nix        # Writable mkOutOfStoreSymlink bindings & LSP/formatter tools
 ├── zed/
@@ -27,12 +27,12 @@ The user profile environment is decomposed into separate files grouped by functi
 
 ### Module Descriptions
 
-- **`flake.nix`**: Pins `nixpkgs` (`nixos-26.05`), `home-manager` (`release-26.05`), `treefmt-nix`, and a local `path:/persist/home-manager` input (`local-accounts`) for private user metadata. Exposes `homeConfigurations` for NixOS (`etheisen@aarch64-linux`, `etheisen@x86_64-linux`, and default `etheisen`) alongside non-NixOS `aarch64-linux` targets (`etheisen@pop-os` and `etheisen@meerkat`) via `isNixOS`.
+- **`flake.nix`**: Pins `nixpkgs` (`nixos-26.05`), `home-manager` (`release-26.05`), `treefmt-nix`, and a local `path:/persist/home-manager` input (`local-accounts`) for private user metadata. Exposes `homeConfigurations` for NixOS (`username@aarch64-linux`, `username@x86_64-linux`, and default `username`) alongside non-NixOS `aarch64-linux` targets (`username@pop-os` and `username@meerkat`) via `isNixOS`.
 - **`treefmt.nix`**: Configures ordered repository formatting (`deadnix` → `statix` → `nixfmt`) plus `stylua` for Lua and `mdformat` for Markdown.
-- **`home.nix`**: Defines user metadata (`etheisen`), CLI-safe `EDITOR = "nvim"` / `VISUAL = "nvim"`, session variables (`NH_HOME_FLAKE`, `BAT_THEME`, `GOPATH`), baseline CLI utilities (`nh`, `fd`, `ripgrep`), `targets.genericLinux.enable = !isNixOS`, and `editorBin` (`zeditor` on NixOS, `zed` on non-NixOS Linux).
+- **`home.nix`**: Defines user metadata (`username`), CLI-safe `EDITOR = "nvim"` / `VISUAL = "nvim"`, session variables (`NH_HOME_FLAKE`, `BAT_THEME`, `GOPATH`), baseline CLI utilities (`nh`, `fd`, `ripgrep`), `targets.genericLinux.enable = !isNixOS`, and `editorBin` (`zeditor` on NixOS, `zed` on non-NixOS Linux).
 - **`cli.nix`**: Pure CLI/TUI configuration for **Fish** (default login shell with `fishPlugins.done` and `os-update` guard on NixOS), **Bash** (fallback shell with `blesh` line editing), **Starship** prompt, `fd`-backed **fzf**, **bat** (pinned `tokyonight_night` theme + `bat-extras` aliases), `htop`, and `iamb/config.toml`.
 - **`desktop.nix`**: GUI terminals, fonts, and desktop integrations: **Kitty** (`tokyo_night_night` theme, Wayland settings, Tokyo Night `diff.conf`, and `package = null` on non-NixOS for native GPU drivers), **Foot** (Tokyo Night theme), Nerd Fonts (`jetbrains-mono`, `fira-code`, `symbols-only`), Plasma Caps Lock/Ctrl swap (`kxkbrc`), desktop aliases (`zed`, `hm-edit` opening the project folder in Zed, `icat`, `kdiff`, `kssh`, `iamb-win`), and a custom `iamb-matrix` desktop launcher + SVG icon (with `NoDisplay=true` hiding the upstream `Terminal=true` entry).
-- **`thunderbird.nix`**: Declaratively manages `~/.config/thunderbird/profiles.ini` and `~/.config/thunderbird/default/user.js` (while removing legacy `~/.thunderbird`), configuring IMAP/SMTP mail accounts, iCloud CalDAV calendars, iCloud CardDAV contacts, external GnuPG support, and Matrix chat (`prpl-matrix`) from `localAccounts` without storing passwords or tokens in Git.
+- **`thunderbird.nix`**: Declaratively manages `~/.config/thunderbird/profiles.ini` and `~/.config/thunderbird/default/user.js` (while removing legacy `~/.thunderbird`), configuring IMAP/SMTP mail accounts, CalDAV calendars, CardDAV contacts, external GnuPG support, and Matrix chat (`prpl-matrix`) from `localAccounts` without storing passwords or tokens in Git.
 - **`git.nix`**: Configures `git` using `localAccounts.github` (`users.noreply` email) and `core.editor = "nvim"`, strips auto-generated `[sendemail.*]` blocks from `git/config`, and sets up `git-lfs`, `gh` credential helpers, self-contained `${pkgs.cacert}` SSL certificates, and `delta` (`tokyonight_night` theme, side-by-side diffs, Zed hyperlinks).
 - **`editors.nix`, `zed/settings.json` & `nvim/init.lua`**: Links `zed/settings.json` and `nvim/init.lua` via `mkOutOfStoreSymlink` so Zed and Neovim can modify their own configs live without read-only Nix store errors.
 
@@ -52,7 +52,7 @@ git add .
 
 ### 2. Apply Configuration Changes
 
-Run `hm-switch` (defined in both Fish and Bash) to automatically relock `local-accounts` and build/activate from `~/.config/home-manager`'s `flake.lock`. `nh home switch` automatically matches `etheisen@<arch>-linux` on NixOS and `etheisen@<hostname>` on `pop-os` or `meerkat`:
+Run `hm-switch` (defined in both Fish and Bash) to automatically relock `local-accounts` and build/activate from `~/.config/home-manager`'s `flake.lock`. `nh home switch` automatically matches `username@<arch>-linux` on NixOS and `username@<hostname>` on `pop-os` or `meerkat`:
 
 ```fish
 hm-switch
@@ -89,7 +89,11 @@ Personal email addresses and Matrix user IDs live outside Git in `/persist/home-
   account_name = {
     realName = "Your Name";
     address = "you@your_domainname.com";
-    userName = "you@your_domainname.com";
+    imapUserName = "your_imap_username";
+    smtpUserName = "your_smtp_username";
+    caldavUserName = "you@your_domainname.com";
+    caldavBaseUri = "caldav_uri (URL)";
+    carddavUrl = "carddav_uri (URL)";
   };
 
   matrix = {
@@ -111,7 +115,7 @@ On non-NixOS `aarch64-linux` distributions (Pop!\_OS / Ubuntu):
 
 1. **Install Nix** with Flakes enabled and clone this repository into `~/.config/home-manager`.
 1. **Create `/persist/home-manager/local-accounts.nix`** using the schema above (`chmod 600`).
-1. **Activate the host profile** (`nh` auto-detects `etheisen@pop-os` or `etheisen@meerkat`):
+1. **Activate the host profile** (`nh` auto-detects `username@pop-os` or `username@meerkat`):
    ```bash
    nix flake update local-accounts --flake ~/.config/home-manager
    nix run nixpkgs#nh -- home switch ~/.config/home-manager
