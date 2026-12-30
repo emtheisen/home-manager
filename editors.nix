@@ -16,14 +16,43 @@ in
       nixd
       nixfmt
       shfmt
+      stylua
+      mdformat
     ]
     ++ lib.optionals isNixOS [
       zed-editor
     ];
 
+  programs.vscode = {
+    enable = true;
+    # On non-NixOS (Pop!_OS / Ubuntu), use native VS Code so it links against host GPU drivers
+    package = lib.mkIf (!isNixOS) (pkgs.runCommand "vscode-dummy" { } "mkdir -p $out");
+
+    profiles.default.extensions = with pkgs.vscode-extensions; [
+      # Themes & icons
+      jdinhlife.gruvbox
+      catppuccin.catppuccin-vsc-icons
+
+      # Languages, LSPs & formatters
+      jnoortheen.nix-ide
+      mkhl.shfmt
+      charliermarsh.ruff
+      detachhead.basedpyright
+      llvm-vs-code-extensions.vscode-clangd
+      elixir-lsp.vscode-elixir-ls
+      haskell.haskell
+      golang.go
+      tamasfe.even-better-toml
+    ];
+  };
+
   # Writable live symlinks into ~/.config/home-manager
   xdg.configFile = {
     "zed/settings.json".source = config.lib.file.mkOutOfStoreSymlink "${hmDir}/zed/settings.json";
     "nvim/init.lua".source = config.lib.file.mkOutOfStoreSymlink "${hmDir}/nvim/init.lua";
+    "Code/User/settings.json".source =
+      config.lib.file.mkOutOfStoreSymlink "${hmDir}/vscode/settings.json";
+    "Code/User/keybindings.json".source =
+      config.lib.file.mkOutOfStoreSymlink "${hmDir}/vscode/keybindings.json";
   };
 }
