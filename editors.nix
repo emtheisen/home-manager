@@ -36,6 +36,7 @@ in
       # Languages, LSPs & formatters
       jnoortheen.nix-ide
       mkhl.shfmt
+      ms-python.python
       charliermarsh.ruff
       detachhead.basedpyright
       llvm-vs-code-extensions.vscode-clangd
@@ -50,9 +51,13 @@ in
   xdg.configFile = {
     "zed/settings.json".source = config.lib.file.mkOutOfStoreSymlink "${hmDir}/zed/settings.json";
     "nvim/init.lua".source = config.lib.file.mkOutOfStoreSymlink "${hmDir}/nvim/init.lua";
+    "nvim/nvim-pack-lock.json".source =
+      config.lib.file.mkOutOfStoreSymlink "${hmDir}/nvim/nvim-pack-lock.json";
     "Code/User/settings.json".source =
       config.lib.file.mkOutOfStoreSymlink "${hmDir}/vscode/settings.json";
     "Code/User/keybindings.json".source =
       config.lib.file.mkOutOfStoreSymlink "${hmDir}/vscode/keybindings.json";
+    "Code/User/extensions.json".source =
+      config.lib.file.mkOutOfStoreSymlink "${hmDir}/vscode/extensions.json";
   };
 }
