@@ -134,7 +134,35 @@ vim.lsp.config("gopls", {
 	root_markers = { "go.work", "go.mod", ".git" },
 })
 
-vim.lsp.enable({ "nixd", "basedpyright", "ruff", "clangd", "elixirls", "elp", "hls", "gopls" })
+-- Native LSP: lua_ls (Lua / LuaJIT / Neovim config)
+vim.lsp.config("lua_ls", {
+	cmd = { "lua-language-server" },
+	filetypes = { "lua" },
+	root_markers = { ".luarc.json", ".luarc.jsonc", ".stylua.toml", "stylua.toml", "selene.toml", ".git" },
+	settings = {
+		Lua = {
+			runtime = { version = "LuaJIT" },
+			diagnostics = { globals = { "vim" } },
+			workspace = {
+				library = vim.api.nvim_get_runtime_file("", true),
+				checkThirdParty = false,
+			},
+			telemetry = { enable = false },
+		},
+	},
+})
+
+vim.lsp.enable({
+	"nixd",
+	"basedpyright",
+	"ruff",
+	"clangd",
+	"elixirls",
+	"elp",
+	"hls",
+	"gopls",
+	"lua_ls",
+})
 
 -- Enable built-in LSP autocomplete on attach
 vim.api.nvim_create_autocmd("LspAttach", {
@@ -146,7 +174,7 @@ vim.api.nvim_create_autocmd("LspAttach", {
 	end,
 })
 
--- Format Nix, Python, C/C++, Elixir, Erlang, and Haskell via LSP on save
+-- Format Nix, Python, C/C++, Elixir, Erlang, Haskell, and Go via LSP on save
 vim.api.nvim_create_autocmd("BufWritePre", {
 	pattern = {
 		"*.nix",
@@ -164,6 +192,19 @@ vim.api.nvim_create_autocmd("BufWritePre", {
 	},
 	callback = function()
 		vim.lsp.buf.format({ async = false })
+	end,
+})
+
+-- Format Lua scripts with stylua on save (with undo guard on syntax error)
+vim.api.nvim_create_autocmd("BufWritePre", {
+	pattern = { "*.lua" },
+	callback = function()
+		local view = vim.fn.winsaveview()
+		vim.cmd("silent! %!stylua -")
+		if vim.v.shell_error ~= 0 then
+			vim.cmd("silent undo")
+		end
+		vim.fn.winrestview(view)
 	end,
 })
 
