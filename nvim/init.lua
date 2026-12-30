@@ -130,7 +130,7 @@ vim.lsp.config("hls", {
 -- Native LSP: gopls (Go)
 vim.lsp.config("gopls", {
 	cmd = { "gopls" },
-	filetypes = { "go", "gomod", "gowork", "gotmpl" },
+	filetypes = { "go", "gomod", "gowork" },
 	root_markers = { "go.work", "go.mod", ".git" },
 })
 
