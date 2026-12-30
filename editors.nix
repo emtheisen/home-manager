@@ -13,11 +13,18 @@ in
   home.packages =
     with pkgs;
     [
+      # Nix, Shell & Markdown tools
       nixd
       nixfmt
       shfmt
-      stylua
       mdformat
+
+      # Lua runtimes (`lua` + `luajit`), package manager, LSP, linter & formatter (all hosts)
+      luajit
+      luarocks
+      lua-language-server
+      selene
+      stylua
     ]
     ++ lib.optionals isNixOS [
       zed-editor
@@ -44,6 +51,7 @@ in
       elixir-lsp.vscode-elixir-ls
       haskell.haskell
       golang.go
+      sumneko.lua
       tamasfe.even-better-toml
     ];
   };
