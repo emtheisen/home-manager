@@ -30,11 +30,24 @@ in
   ];
 
   home.packages =
-    (with pkgs.nerd-fonts; [
-      jetbrains-mono
-      fira-code
-      symbols-only
-    ])
+    lib.optionals (!isNixOS) (
+      (with pkgs; [
+        iosevka-bin
+        (iosevka-bin.override { variant = "Aile"; })
+        (iosevka-bin.override { variant = "Etoile"; })
+        (iosevka-bin.override { variant = "Slab"; })
+        (iosevka-bin.override { variant = "Curly"; })
+        (iosevka-bin.override { variant = "CurlySlab"; })
+      ])
+      ++ (with pkgs.nerd-fonts; [
+        iosevka
+        iosevka-term
+        iosevka-term-slab
+        jetbrains-mono
+        fira-code
+        symbols-only
+      ])
+    )
     ++ [
       iambLauncher
     ];
