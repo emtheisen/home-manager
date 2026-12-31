@@ -160,7 +160,7 @@ in
           owner = "folke";
           repo = "tokyonight.nvim";
           rev = "5da1b76e64daf4c5d410f06bcb6b9cb640da7dfd";
-          sha256 = "sha256-St4visVKXjDxXBapCa8c+TomBbQps4EtkO3mDTyBUK0=";
+          sha256 = "sha256-4zfkv3egdWJ/GCWUehV0MAIXxsrGT82Wd1Qqj1SCGOk=";
         };
         file = "extras/sublime/tokyonight_night.tmTheme";
       };
