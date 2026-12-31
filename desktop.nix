@@ -104,7 +104,7 @@ in
         font = "JetBrainsMono Nerd Font:size=10";
         pad = "6x6";
       };
-      colors = {
+      colors-dark = {
         background = "1a1b26";
         foreground = "c0caf5";
         regular0 = "15161e";
