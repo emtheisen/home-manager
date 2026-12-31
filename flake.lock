@@ -24,8 +24,8 @@
     "local-accounts": {
       "flake": false,
       "locked": {
-        "lastModified": 1798532686,
-        "narHash": "sha256-xbHTuGOWM2hTs5ipMpOJVkRo4OZ4j17CgpE2hruiEvU=",
+        "lastModified": 1798610673,
+        "narHash": "sha256-bPJKkdvn/jk5NGH6zllirOZDfljVv4CCkZhlahszOVA=",
         "path": "/persist/home-manager",
         "type": "path"
       },
