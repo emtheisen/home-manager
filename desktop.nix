@@ -54,6 +54,24 @@ in
 
   fonts.fontconfig.enable = !isNixOS;
 
+  # Scoped Fontconfig rule so Kitty (and Foot) render IosevkaTerm Nerd Font with full hinting + RGB subpixels
+  xdg.configFile."fontconfig/conf.d/60-iosevka-term-nf.conf".text = ''
+    <?xml version="1.0"?>
+    <!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
+    <fontconfig>
+      <match target="font">
+        <test name="family" compare="contains">
+          <string>IosevkaTerm Nerd Font</string>
+        </test>
+        <edit name="antialias" mode="assign"><bool>true</bool></edit>
+        <edit name="hinting" mode="assign"><bool>true</bool></edit>
+        <edit name="hintstyle" mode="assign"><const>hintfull</const></edit>
+        <edit name="rgba" mode="assign"><const>rgb</const></edit>
+        <edit name="lcdfilter" mode="assign"><const>lcddefault</const></edit>
+      </match>
+    </fontconfig>
+  '';
+
   programs.bash.shellAliases = desktopAliases;
   programs.fish.shellAliases = desktopAliases;
 
@@ -76,8 +94,8 @@ in
     themeFile = "tokyo_night_night";
 
     font = {
-      name = "JetBrainsMono Nerd Font";
-      size = 10;
+      name = "IosevkaTerm Nerd Font";
+      size = 11;
     };
 
     settings = {
@@ -114,7 +132,7 @@ in
     package = lib.mkIf (!isNixOS) null;
     settings = {
       main = {
-        font = "JetBrainsMono Nerd Font:size=10";
+        font = "IosevkaTerm Nerd Font:size=11:hintstyle=hintfull:rgba=rgb:lcdfilter=lcddefault";
         pad = "6x6";
       };
       colors-dark = {
