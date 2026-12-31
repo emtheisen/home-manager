@@ -1,6 +1,6 @@
 # Modular Flake-Based Home Manager Configuration
 
-A fully reproducible, standalone **Home Manager** configuration structured around **Nix Flakes**. Completely decoupled from any host NixOS repository, it supports both **NixOS** (`capybara`, `aarch64-linux` Raspberry Pi 5) and **non-NixOS `aarch64-linux` distributions** (`pop-os`, `meerkat`), as well as `x86_64-linux` targets. It declaratively manages shell environments, GPU-accelerated terminal emulators, desktop launchers, Thunderbird accounts, writable editor configurations and extensions, and version control tooling—while keeping all personal identities and account endpoints outside Git.
+A fully reproducible, standalone **Home Manager** configuration structured around **Nix Flakes**. Completely decoupled from any host NixOS repository, it supports both **NixOS** (`capybara`, `capybara-usb`, `aarch64-linux` Raspberry Pi 5) and **non-NixOS `aarch64-linux` distributions** (`pop-os`, `meerkat`), as well as `x86_64-linux` targets. It declaratively manages shell environments, GPU-accelerated terminal emulators, desktop launchers, Thunderbird accounts, writable editor configurations and extensions, language servers/formatters (including a complete Lua toolchain), and version control tooling—while keeping all personal identities and account endpoints outside Git.
 
 ______________________________________________________________________
 
@@ -18,15 +18,15 @@ The user profile environment is decomposed into separate files grouped by functi
 ├── desktop.nix                # GUI terminals (Kitty & Foot), Nerd Fonts, kxkbrc, iamb-matrix launcher & SVG icon
 ├── thunderbird.nix            # Declarative Thunderbird profile, IMAP/SMTP accounts, CalDAV/CardDAV & Matrix chat
 ├── git.nix                    # Git, GitHub noreply identity, gh credentials, Nix cacert SSL bundle, git-lfs & Delta
-├── editors.nix                # Writable mkOutOfStoreSymlink bindings, VS Code extensions & LSP/formatter tools
+├── editors.nix                # Writable mkOutOfStoreSymlink bindings, VS Code extensions & multi-language LSP/formatter tools
 ├── vscode/
-│   ├── settings.json          # Standalone writable VS Code settings (Gruvbox Dark, Catppuccin icons, nixd, ruff, shfmt)
+│   ├── settings.json          # Standalone writable VS Code settings (Gruvbox Dark, Catppuccin icons, nixd, lua-language-server, ruff, shfmt)
 │   ├── keybindings.json       # Standalone writable VS Code custom keybindings
 │   └── extensions.json        # Marketplace-only VS Code extension recommendations (e.g., stylua)
 ├── zed/
-│   └── settings.json          # Standalone writable Zed editor configuration (nixd, nix fmt, shfmt)
+│   └── settings.json          # Standalone writable Zed editor configuration (nixd, lua-language-server, nix fmt, stylua, shfmt)
 └── nvim/
-    ├── init.lua               # Standalone writable Neovim 0.12 config (vim.pack, Telescope, hostname-aware nixd)
+    ├── init.lua               # Standalone writable Neovim 0.12 config (vim.pack, Telescope, hostname-aware nixd, lua_ls, stylua)
     └── nvim-pack-lock.json    # Pinned Neovim 0.12 vim.pack plugin lockfile
 ```
 
@@ -39,7 +39,7 @@ The user profile environment is decomposed into separate files grouped by functi
 - **`desktop.nix`**: GUI terminals, fonts, and desktop integrations: **Kitty** (`tokyo_night_night` theme, Wayland settings, Tokyo Night `diff.conf`, and `package = null` on non-NixOS for native GPU drivers), **Foot** (Tokyo Night theme), Nerd Fonts (`jetbrains-mono`, `fira-code`, `symbols-only`), Plasma Caps Lock/Ctrl swap (`kxkbrc`), desktop aliases (`zed`, `hm-edit` opening the project folder in Zed, `icat`, `kdiff`, `kssh`, `iamb-win`), and a custom `iamb-matrix` desktop launcher + SVG icon (with `NoDisplay=true` hiding the upstream `Terminal=true` entry).
 - **`thunderbird.nix`**: Declaratively manages `~/.config/thunderbird/profiles.ini` and `~/.config/thunderbird/default/user.js` (while removing legacy `~/.thunderbird`), configuring IMAP/SMTP mail accounts, CalDAV calendars, CardDAV contacts, external GnuPG support, and Matrix chat (`prpl-matrix`) from `localAccounts` without storing passwords or tokens in Git.
 - **`git.nix`**: Configures `git` using `localAccounts.github` (`users.noreply` email) and `core.editor = "nvim"`, strips auto-generated `[sendemail.*]` blocks from `git/config`, and sets up `git-lfs`, `gh` credential helpers, self-contained `${pkgs.cacert}` SSL certificates, and `delta` (`tokyonight_night` theme, side-by-side diffs, Zed hyperlinks).
-- **`editors.nix`, `vscode/`, `zed/settings.json` & `nvim/`**: Links `vscode/{settings,keybindings,extensions}.json`, `zed/settings.json`, and `nvim/{init.lua,nvim-pack-lock.json}` via `mkOutOfStoreSymlink` so VS Code, Zed, and Neovim can modify their own configs and plugin lockfiles live without read-only Nix store errors. Installs `zed-editor`, `vscode.fhs` (for OpenSSL 3 compatibility with Copilot's agent host), and declarative VS Code extensions on NixOS (`isNixOS = true`), while deferring to native GUI binaries on Pop!\_OS/Ubuntu.
+- **`editors.nix`, `vscode/`, `zed/settings.json` & `nvim/`**: Links `vscode/{settings,keybindings,extensions}.json`, `zed/settings.json`, and `nvim/{init.lua,nvim-pack-lock.json}` via `mkOutOfStoreSymlink` so VS Code, Zed, and Neovim can modify their own configs and plugin lockfiles live without read-only Nix store errors. Provisions a cross-host **Lua toolchain** (`luajit`, `luarocks`, `lua-language-server`, `selene`, `stylua`) alongside `nixd`, `nixfmt`, and `shfmt` on all hosts, while installing `zed-editor`, `vscode.fhs` (for OpenSSL 3 compatibility with Copilot's agent host), and declarative VS Code extensions (`sumneko.lua`, `ms-python.python`, etc.) on NixOS (`isNixOS = true`).
 
 ______________________________________________________________________
 
@@ -107,7 +107,7 @@ Personal email addresses and Matrix user IDs live outside Git in `/persist/home-
 
   github = {
     realName = "Your Name";
-    email = "<id>+<username>@users.noreply.github.com";
+    email = "<id>+<username>@github.com";
   };
 }
 ```
@@ -150,11 +150,12 @@ ______________________________________________________________________
 - **Kitty & Foot:** Both terminals share a cohesive Tokyo Night palette and 10pt `JetBrainsMono Nerd Font`. Kitty runs `fish` directly with slanted powerline tabs and custom `diff.conf`; Foot powers the standalone `iamb-matrix` desktop launcher (`--app-id=iamb-matrix`, `140x42` window) with its own custom `[m] iamb_` SVG icon.
 - **Thunderbird:** Keeps all profile files in XDG `~/.config/thunderbird/default/` via `profiles.ini` and `user.js`, syncing IMAP/SMTP mail, CalDAV calendars, CardDAV contacts, and Matrix chat while keeping passwords and access tokens in local profile storage.
 
-### 3. Editors (`editors.nix`, `vscode/`, `zed/settings.json` & `nvim/`)
+### 3. Editors & Language Tooling (`editors.nix`, `vscode/`, `zed/settings.json` & `nvim/`)
 
-- **VS Code:** Writable `settings.json`, `keybindings.json`, and `extensions.json` (`Gruvbox Dark Medium`, `Catppuccin Frappé` icons, `JetBrainsMono Nerd Font`, 1000ms autosave, `nixd` + `nixfmt`, `shfmt`, `ruff` + `basedpyright`, `clangd`, `elixir-ls`, `hls`, `gopls`), paired with declarative Nixpkgs extensions and `vscode.fhs` on NixOS.
-- **Zed Editor:** Writable `settings.json` with 1000ms autosave, self-referencing `nixd` LSP (`!nil`), external `nix fmt` and `shfmt` format-on-save pipelines, and `clangd` C/C++ support.
-- **Neovim 0.12:** Writable `init.lua` and pinned `nvim-pack-lock.json` using built-in `vim.pack.add` (`telescope.nvim`, `plenary.nvim`, `nvim-web-devicons`) and native `vim.lsp.config` / `vim.lsp.enable` for hostname-aware `nixd`, `basedpyright`, `ruff`, and `clangd`, plus format-on-save and an undo-on-error guard for `shfmt`.
+- **Cross-Host Lua & Nix Toolchains:** Provisions `luajit`, `luarocks`, `lua-language-server` (`lua_ls`), `selene`, `stylua`, `nixd`, `nixfmt`, and `shfmt` in user-space across every NixOS and non-NixOS target.
+- **VS Code:** Writable `settings.json`, `keybindings.json`, and `extensions.json` (`Gruvbox Dark Medium`, `Catppuccin Frappé` icons, `JetBrainsMono Nerd Font`, 1000ms autosave, `nixd` + `nixfmt`, `sumneko.lua` + `stylua`, `shfmt`, `ruff` + `basedpyright`, `clangd`, `elixir-ls`, `hls`, `gopls`), paired with declarative Nixpkgs extensions and `vscode.fhs` on NixOS.
+- **Zed Editor:** Writable `settings.json` with 1000ms autosave, self-referencing `nixd` LSP (`!nil`), `lua-language-server` + `stylua`, external `nix fmt` and `shfmt` format-on-save pipelines, and `clangd` C/C++ support.
+- **Neovim 0.12:** Writable `init.lua` and pinned `nvim-pack-lock.json` using built-in `vim.pack.add` (`telescope.nvim`, `plenary.nvim`, `nvim-web-devicons`) and native `vim.lsp.config` / `vim.lsp.enable` for hostname-aware `nixd`, `lua_ls` (`LuaJIT` + Neovim runtime globals), `basedpyright`, `ruff`, `clangd`, `elixirls`, `elp`, `hls`, and `gopls`, plus format-on-save and undo-on-error guards for `stylua` and `shfmt`.
 
 ### 4. Git & Credential Helpers (`git.nix`)
 
@@ -168,6 +169,6 @@ ______________________________________________________________________
 cd ~/.config/home-manager
 nix fmt
 git add .
-git commit -m "docs: update README with VS Code, nvim-pack-lock, and /persist bootstrap"
+git commit -m "docs: update README with Lua toolchain, VS Code, and /persist bootstrap"
 git push origin main
 ```
