@@ -29,6 +29,7 @@ in
     ./thunderbird.nix
   ];
 
+  # Fonts & Fontconfig (system-wide on NixOS; user-managed on non-NixOS)
   home.packages =
     lib.optionals (!isNixOS) (
       (with pkgs; [
@@ -70,6 +71,62 @@ in
         <edit name="lcdfilter" mode="assign"><const>lcddefault</const></edit>
       </match>
     </fontconfig>
+  '';
+
+  # Patch KDE Store KVitals plasmoid on RPi/NixOS to fall back to lmsensors/cpu_thermal-virtual-0/temp1
+  home.activation.patchKvitalsRpi = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+        kvitals_qml="$HOME/.local/share/plasma/plasmoids/org.kde.plasma.kvitals/contents/ui/sensors/TempSensors.qml"
+        if [ -f "$kvitals_qml" ] && ! ${pkgs.gnugrep}/bin/grep -q "rpiCpuTempSensor" "$kvitals_qml"; then
+          $DRY_RUN_CMD ${pkgs.python3}/bin/python3 - "$kvitals_qml" << 'PYEOF'
+    import sys
+
+    p = sys.argv[1]
+    txt = open(p).read()
+
+    old_sensor = """    Sensors.Sensor {
+            id: cpuTempSensor
+            sensorId: "cpu/all/averageTemperature"
+            updateRateLimit: root.updateInterval
+        }"""
+
+    new_sensor = """    Sensors.Sensor {
+            id: cpuTempSensor
+            sensorId: "cpu/all/averageTemperature"
+            updateRateLimit: root.updateInterval
+        }
+
+        Sensors.Sensor {
+            id: rpiCpuTempSensor
+            sensorId: "lmsensors/cpu_thermal-virtual-0/temp1"
+            updateRateLimit: root.updateInterval
+        }"""
+
+    old_val = """    readonly property real cpuTempNumericValue: {
+            if (cpuTempSensor.status !== Sensors.Sensor.Ready) return NaN;
+            if (cpuTempSensor.value === undefined || cpuTempSensor.value === null || isNaN(cpuTempSensor.value)) return NaN;
+            var val = Number(cpuTempSensor.value);
+            return val > 0 ? val : NaN;
+        }"""
+
+    new_val = """    readonly property real cpuTempNumericValue: {
+            if (cpuTempSensor.status === Sensors.Sensor.Ready &&
+                cpuTempSensor.value !== undefined && cpuTempSensor.value !== null && !isNaN(cpuTempSensor.value)) {
+                var val = Number(cpuTempSensor.value);
+                if (val > 0) return val;
+            }
+            if (rpiCpuTempSensor.status === Sensors.Sensor.Ready &&
+                rpiCpuTempSensor.value !== undefined && rpiCpuTempSensor.value !== null && !isNaN(rpiCpuTempSensor.value)) {
+                var rpiVal = Number(rpiCpuTempSensor.value);
+                if (rpiVal > 0) return rpiVal;
+            }
+            return NaN;
+        }"""
+
+    if old_sensor in txt and old_val in txt:
+        txt = txt.replace(old_sensor, new_sensor, 1).replace(old_val, new_val, 1)
+        open(p, "w").write(txt)
+    PYEOF
+        fi
   '';
 
   programs.bash.shellAliases = desktopAliases;
