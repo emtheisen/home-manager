@@ -163,7 +163,7 @@
       "language_servers": ["hls"],
     },
     "Python": {
-      "language_servers": ["basedpyright", "ruff", "!pyright", "!pylsp"],
+      "language_servers": ["..."],
       "format_on_save": "on",
     },
   },
