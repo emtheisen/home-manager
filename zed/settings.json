@@ -114,24 +114,6 @@
         "path": "gopls",
       },
     },
-    "basedpyright": {
-      "binary": {
-        "path": "basedpyright-langserver",
-        "arguments": ["--stdio"],
-      },
-      "settings": {
-        "basedpyright.analysis": {
-          "diagnosticMode": "openFilesOnly",
-          "typeCheckingMode": "standard",
-        },
-      },
-    },
-    "ruff": {
-      "binary": {
-        "path": "ruff",
-        "arguments": ["server"],
-      },
-    },
   },
   "languages": {
     "Nix": {
@@ -163,7 +145,6 @@
       "language_servers": ["hls"],
     },
     "Python": {
-      "language_servers": ["..."],
       "format_on_save": "on",
     },
   },
