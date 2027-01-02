@@ -1,4 +1,5 @@
 {
+  "base_keymap": "Zed",
   "line_ending": "enforce_lf",
   "format_on_save": "on",
   "autosave": {
